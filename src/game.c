@@ -1,7 +1,7 @@
 #include "includes.h"
 #include "game.h"
 #include "render.h"
-#include "sound.h"
+#include "mixer.h"
 #include "error.h"
 #include "input.h"
 #include "physics.h"
@@ -44,7 +44,7 @@ void game_init() {      // initialization routine
     render_init();
     graphics_init();
     timer_init();
-    sound_init();
+    mixer_init();
     input_init();
 
     music = anw_open("music.anw");
@@ -61,7 +61,7 @@ void game_init() {      // initialization routine
 
     memchunk* title_song = anw_find_and_load(music, "title.xm");
     if (!title_song) handle_init_error("Could not load the title song from music.anw (is the file corrupt?)", "game_init() (game.c)");
-    if (!load_module(title_song)) handle_init_error("Could not load the title song from music.anw (is the file corrupt?)", "game_init() (game.c)");
+    if (!load_and_play_module(title_song)) handle_init_error("Could not load the title song from music.anw (is the file corrupt?)", "game_init() (game.c)");
     natsuki_spritesheet_walk = load_graphics_asset(anw_find_and_load(sprites, "natsuki_walk.bmp"));
     natsuki_spritesheet_run  = load_graphics_asset(anw_find_and_load(sprites, "natsuki_run.bmp"));
     natsuki_spritesheet_fall = load_graphics_asset(anw_find_and_load(sprites, "natsuki_fall.bmp"));
@@ -71,7 +71,6 @@ void game_init() {      // initialization routine
     create_hitbox(32, 32, 16, 149, 16, 16, false, false, true);
     background = load_graphics_asset(anw_find_and_load(backgrounds, "bg_tokyo.bmp"));
     set_background(background);
-    play_module();
 }
 
 void game_input() {     // input collection and processing
