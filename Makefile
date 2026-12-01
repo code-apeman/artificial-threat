@@ -2,7 +2,9 @@ CONFIGFILE := config.mk
 include ${CONFIGFILE}
 
 # Backend-independent code files
-CODEFILES = physics game main archive ibxm graphics mixer
+CODEFILES = physics game main archive graphics mixer
+LIBXM_CODEFILES = xm load play analyze
+LIBXM_CFLAGS = -DXM_VERBOSE=OFF -DXM_LINEAR_INTERPOLATION=OFF -DXM_RAMPING=OFF -DXM_LIBXM_DELTA_SAMPLES=OFF -DXM_STRINGS=ON -DXM_TIMING_FUNCTIONS=ON -DXM_MUTING_FUNCTIONS=ON -DXM_SAMPLE_TYPE="int16_t" -DXM_SAMPLE_RATE="48000" -DXM_MICROSTEP_BITS="12" -DXM_PANNING_TYPE="0" -DXM_LOOPING_TYPE="1" -DXM_DISABLED_EFFECTS="0" -DXM_DISABLED_VOLUME_EFFECTS="0" -DXM_DISABLED_FEATURES="0"
 # Backend Dependent code files
 BD_CODEFILES = render sound error input yield
 ifeq ($(BACKEND),WAYLAND)
