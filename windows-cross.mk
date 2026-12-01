@@ -8,13 +8,15 @@ STRIP = i486-w64-mingw32-strip
 CC = i486-w64-mingw32-cc
 # the compiler to use for linking everything together
 CCLD = $(CC)
+# Backend to use (it's a no-brainer here, Win32 is not fragmented)
+BACKEND = WINDOWS
 # flags to use with $(CC)
 CFLAGS = -g -O2 -pipe
 # flags to use with $(CCLD)
 LDFLAGS =
 # output file name
-OUTFILE = game
-# additional header file director(y/ies) for Allegro
-BACKEND_INCLUDES =
-# additional parameter(s) for the linker to link against Allegro libraries
-BACKEND_LIBS = -lalleg
+OUTFILE = game.exe
+# additional parameter(s) for the compiler to find backend header files
+INCLUDES = 
+# additional parameter(s) for the linker to link against backend libraries
+LIBS = 
