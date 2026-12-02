@@ -4,7 +4,6 @@ include ${CONFIGFILE}
 # Backend-independent code files
 CODEFILES = physics game main archive graphics mixer
 LIBXM_CODEFILES = xm load play analyze
-LIBXM_CFLAGS = -DXM_VERBOSE=OFF -DXM_LINEAR_INTERPOLATION=OFF -DXM_RAMPING=OFF -DXM_LIBXM_DELTA_SAMPLES=OFF -DXM_STRINGS=ON -DXM_TIMING_FUNCTIONS=ON -DXM_MUTING_FUNCTIONS=ON -DXM_SAMPLE_TYPE="int16_t" -DXM_SAMPLE_RATE="48000" -DXM_MICROSTEP_BITS="12" -DXM_PANNING_TYPE="0" -DXM_LOOPING_TYPE="1" -DXM_DISABLED_EFFECTS="0" -DXM_DISABLED_VOLUME_EFFECTS="0" -DXM_DISABLED_FEATURES="0"
 # Backend Dependent code files
 BD_CODEFILES = render sound error input yield
 ifeq ($(BACKEND),WAYLAND)
@@ -23,7 +22,9 @@ all: no-cleanup
 
 no-cleanup: $(OUTFILE) music.anw sprites.anw bgs.anw tiles.anw
 
-$(OUTFILE): $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES))) $(addprefix obj/bin/, $(addsuffix .o, $(BD_CODEFILES)))
+$(OUTFILE): $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES)))\
+	$(addprefix obj/bin/, $(addsuffix .o, $(LIBXM_CODEFILES)))\
+	$(addprefix obj/bin/, $(addsuffix .o, $(BD_CODEFILES)))
 	@echo "CCLD $@"
 	@$(CCLD) $(LDFLAGS) -o $@ $^ $(LIBS)
 ifdef STRIP
@@ -42,6 +43,11 @@ bgs.anw: $(addprefix obj/bg/, $(addsuffix .bmp, $(BACKGROUNDS))) obj/tools/anw_p
 
 tiles.anw: $(addprefix obj/tile/, $(addsuffix .bmp, $(TILES))) obj/tools/anw_pack
 	@cd obj/tile && echo "ANWPACK $@" && ../tools/anw_pack ../../tiles.anw $(addsuffix .bmp, $(TILES))
+
+$(addprefix obj/bin/, $(addsuffix .o, $(LIBXM_CODEFILES))):
+	@mkdir -p $(@D)
+	@echo "CC $(subst obj/bin/,src/libxm/,$(subst .o,.c,$@))"
+	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/libxm/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) -DUSE_$(BACKEND)
 
 $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES))):
 	@mkdir -p $(@D)

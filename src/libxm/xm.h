@@ -1,5 +1,8 @@
-/* Author: Romain "Artefact2" Dalmaso <artefact2@gmail.com> */
-/* Contributor: Dan Spencer <dan@atomicpotato.net> */
+/* Fork of Artefact2/libxm for Windows 9x and higher              */
+/* Fork maintainer: MikeEviscerate <cpe.bach03@proton.me>         */
+
+/* libxm author: Romain "Artefact2" Dalmaso <artefact2@gmail.com> */
+/* libxm contributor: Dan Spencer <dan@atomicpotato.net> */
 
 /* This program is free software. It comes without any warranty, to the
  * extent permitted by applicable law. You can redistribute it and/or
@@ -7,35 +10,99 @@
  * License, Version 2, as published by Sam Hocevar. See
  * http://sam.zoy.org/wtfpl/COPYING for more details. */
 
-#pragma once
+
+
+/* This should be 0 for Windows 98 builds or if you don't want to use CMake */ 
+#define _XM_CMAKE 0 
+
+
+/* To change macros and configure settings on Windows 98 projects, go to line 48. 
+   For more information on the macros intended for users, check at the very bottom    */
+
 #ifndef __has_xm_h
 #define __has_xm_h
 
-#include <stdint.h>
+
+#include <stddef.h>
+
+#if defined(_MSC_VER) && _MSC_VER < 1800
+    /* this is not intended to be used on a CMake project */
+
+    #include <polyfill/msvc.h>
+
+#else
+    /* If you're using C89, or if your compiler doesn't have some C99 headers (like older msvc),
+    make a polyfill for your compiler. Use code inside msvc_polyfill.h for basing your own 
+    polyfill as needed. Make sure the polyfill doesn't define anything if definitions exist */
+    
+    #include <stdbool.h> 
+    #include <stdint.h> 
+#endif
+
+
+
+
+
+/* Put your constants from libxmize below if you are building for Windows 98.          */
+
+#if !(defined(_XM_CMAKE) && _XM_CMAKE == 1)
+    #define XM_DISABLED_EFFECTS 0
+    #define XM_DISABLED_VOLUME_EFFECTS 0
+    #define XM_DISABLED_FEATURES 0
+    #define XM_PANNING_TYPE 8
+    
+    #define XM_SAMPLE_RATE 44100
+    
+    #define XM_LINEAR_INTERPOLATION 0 
+    #define XM_RAMPING 0 
+    #define XM_LIBXM_DELTA_SAMPLES 1 
+    #define XM_STRINGS 1 
+    #define XM_TIMING_FUNCTIONS 1 
+    #define XM_MUTING_FUNCTIONS 1 
+    #define XM_MICROSTEP_BITS 12 
+    #define XM_LOOPING_TYPE 2 
+    #define XM_VERBOSE 0 
+
+    
+    
+    #define XM_SAMPLE_TYPE int16_t
+
+
+    /* end of (intended) modifiable macros */
+
+#else
+    /* DON'T touch this */
+    #define XM_SAMPLE_TYPE @XM_SAMPLE_TYPE@
+#endif
+
+
+/*
+* xm_sample_type_t could be int8_t, int16_t or float.
+* Without generics, you'd have to use #if _XM_typeof(XM_SAMPLE_TYPE) == _XM_type_typename
+*/
+typedef XM_SAMPLE_TYPE xm_sample_point_t;
+
+
 
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+
+
+
+
+
+
+
 
 struct xm_context_s;
 typedef struct xm_context_s xm_context_t;
 
 struct xm_prescan_data_s;
 typedef struct xm_prescan_data_s xm_prescan_data_t;
-extern const uint8_t XM_PRESCAN_DATA_SIZE;
 
-/** xm_sample_type_t could be int8_t, int16_t or float: you can use _Generic()
- * to cover all possibilities at compile-time:
- *
- * xm_sample_point_t foo = _Generic(
- *     (xm_sample_point_t){},
- *     int8_t: ... ,
- *     int16_t: ... ,
- *     float: ...
- * );
- *
- * Do not use sizeof(), unsigned types or int32 might be eventually added. */
-typedef int16_t xm_sample_point_t;
+extern const uint8_t XM_PRESCAN_DATA_SIZE;
 
 
 
@@ -49,10 +116,8 @@ typedef int16_t xm_sample_point_t;
  *
  * @returns true on success, false on failure
  */
-bool xm_prescan_module(const char* restrict moddata, uint32_t moddata_length,
-                       xm_prescan_data_t* restrict out)
-__attribute__((warn_unused_result))
-__attribute__((nonnull(3)));
+bool xm_prescan_module(const char* moddata, uint32_t moddata_length,
+                       xm_prescan_data_t* out);
 
 /** Returns the required number of bytes of a xm_context_t to load the given
  * module data.
@@ -61,9 +126,7 @@ __attribute__((nonnull(3)));
  *
  * @returns number of bytes
  */
-uint32_t xm_size_for_context(const xm_prescan_data_t* p)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint32_t xm_size_for_context(const xm_prescan_data_t* p);
 
 /** Create a XM context.
  *
@@ -89,81 +152,62 @@ __attribute__((nonnull));
  *
  * @returns pool as xm_context_t* (it is your responsibility to free this)
  */
-xm_context_t* xm_create_context(char* restrict pool,
-                                const xm_prescan_data_t* restrict p,
-                                const char* restrict moddata,
-                                uint32_t moddata_length)
-__attribute__((assume_aligned(8)))
-__attribute__((warn_unused_result))
-__attribute__((returns_nonnull))
-__attribute__((nonnull));
-
-
+xm_context_t* xm_create_context(char* pool,
+                                const xm_prescan_data_t* p,
+                                const char* moddata,
+                                uint32_t moddata_length);
 
 /** Returns the number of bytes required for the output buffer of
     xm_save_context(). */
-uint32_t xm_save_size(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint32_t xm_save_size(const xm_context_t*);
 
 /** Save a loaded context to a memory buffer. This format can be loaded again
     with xm_create_context() and *is* portable across different libxm builds. */
-void xm_save_context(const xm_context_t* restrict, char* restrict out)
-__attribute__((nonnull));
+void xm_save_context(const xm_context_t*, char* out);
 
 
+/** Returns the number of bytes used by the context. Functionally equivalent to
+ * xm_size_for_context(), but for already loaded contexts. */
+uint32_t xm_dump_size(const xm_context_t*);
 
-/** Returns the number of bytes required for the output buffer of
-    xm_dump_context(). */
-uint32_t xm_dump_size(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
-
-/** Dump a loaded context to a memory buffer. This format is highly non-portable
- * and is meant for static linking only.
+/** Save a context to the libxm format. This format is highly non-portable and
+ * is meant for static linking only. If the context has been used to generate
+ * audio samples, its current playback position (and effect memories, etc) will
+ * also be saved; use xm_reset_context() before saving to prevent this.
  *
- * If the context has been used to generate audio samples, its current playback
- * position (and effect memories, etc) will also be saved; use
- * xm_reset_context() before dumping to prevent this.
+ *  @param ctx the context to save
  *
- * @param ctx the context to dump
- *
- * @param out[.xm_dump_size()] a pool of allocated memory, at least
- * xm_dump_size(ctx) bytes long
+ *  @param out[.xm_dump_size()] a pool of allocated memory, at least
+ *  xm_dump_size(ctx) bytes long
  */
-void xm_dump_context(xm_context_t* restrict ctx, char* restrict out)
-__attribute__((nonnull));
+void xm_dump_context(xm_context_t* ctx, char* out);
 
-/** Restore a context previously generated by xm_dump_context().
+/** Load a module from libxm format. This format is highly non-portable and is
+ * meant for static linking only.
  *
- * This function will produce smaller code size compared to xm_create_context(),
- * but doesn't do any kind of error checking.
+ * This function will produce smaller code size compared to
+ * xm_create_context(), but requires converting the .xm file to a
+ * non-portable format beforehand.
+ *
+ * This function doesn't do any kind of error checking.
  *
  * @param data pointer to **writeable** data generated by xm_dump_context();
  * the pointer must be aligned to max_align_t (this is always true for pointers
  * returned by malloc())
  */
-xm_context_t* xm_restore_context(char* data)
-__attribute__((assume_aligned(8)))
-__attribute__((returns_nonnull))
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
-
+xm_context_t* xm_restore_context(char* data);
 
 
 /** Set the output sample rate (in Hz). You would typically call this
- * immediately after xm_create_context() or xm_reset_context(), with a value
- * that matches the system's audio output, or a standard value like 44100 or
- * 48000 if outputting to a file. Has no effect if libxm was compiled with a
- * hardcoded value (XM_SAMPLE_RATE).
+ * immediately after xm_create_context(), with a value that matches the system's
+ * audio output, or a standard value like 44100 or 48000 if outputting to a
+ * file. Has no effect if libxm was compiled with a hardcoded value
+ * (XM_SAMPLE_RATE).
  */
-void xm_set_sample_rate(xm_context_t*, uint16_t)
-__attribute__((nonnull));
+void xm_set_sample_rate(xm_context_t*, uint16_t);
 
 /** Returns the sample rate currently used. */
-uint16_t xm_get_sample_rate(const xm_context_t*)
-__attribute__((nonnull))
-__attribute__((warn_unused_result));
+uint16_t xm_get_sample_rate(const xm_context_t*);
 
 
 
@@ -173,8 +217,7 @@ __attribute__((warn_unused_result));
  * @param output[.2*numsamples] buffer of 2*numsamples elements
  * @param numsamples number of samples to generate
  */
-void xm_generate_samples(xm_context_t*, float* output, uint16_t numsamples)
-__attribute__((nonnull(1)));
+void xm_generate_samples(xm_context_t*, float* output, uint16_t numsamples);
 
 /** Same as xm_generate_samples(), but do not interleave audio frames.
  *
@@ -184,10 +227,7 @@ __attribute__((nonnull(1)));
  * @param output_left[.numsamples] buffer of numsamples elements
  * @param output_right[.numsamples] buffer of numsamples elements
  */
-void xm_generate_samples_noninterleaved(xm_context_t*,
-                                        float* output_left, float* output_right,
-                                        uint16_t numsamples)
-__attribute__((nonnull(1)));
+void xm_generate_samples_noninterleaved(xm_context_t*, float * output_left, float * output_right, uint16_t numsamples);
 
 /** Same as xm_generate_samples(), but does not mix down the channels. For
  * instance, for a 4-channel module, one audio frame is 8 floats (LRLRLRLR).
@@ -197,9 +237,8 @@ __attribute__((nonnull(1)));
  *
  * @param numsamples number of samples to generate
  */
-void xm_generate_samples_unmixed(xm_context_t*, float* output,
-                                 uint16_t numsamples)
-__attribute__((nonnull(1)));
+void xm_generate_samples_unmixed(xm_context_t*, float * output, uint16_t numsamples);
+
 
 
 
@@ -211,15 +250,12 @@ __attribute__((nonnull(1)));
  *
  * @param loopcnt maximum number of loops. Use 0 to loop
  * indefinitely. */
-void xm_set_max_loop_count(xm_context_t*, uint8_t loopcnt)
-__attribute__((nonnull));
+void xm_set_max_loop_count(xm_context_t*, uint8_t loopcnt);
 
 /** Get the loop count of the currently playing module. This value is
  * 0 when the module is still playing, 1 when the module has looped
  * once, etc. */
-uint8_t xm_get_loop_count(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint8_t xm_get_loop_count(const xm_context_t*);
 
 
 
@@ -228,8 +264,7 @@ __attribute__((nonnull));
  * WARNING, WITH BIG LETTERS: seeking modules is broken by design,
  * don't expect miracles.
  */
-void xm_seek(xm_context_t*, uint8_t pot, uint8_t row, uint8_t tick)
-__attribute__((nonnull));
+void xm_seek(xm_context_t*, uint8_t pot, uint8_t row, uint8_t tick);
 
 
 
@@ -239,8 +274,7 @@ __attribute__((nonnull));
  *
  * @return whether the channel was muted.
  */
-bool xm_mute_channel(xm_context_t*, uint8_t, bool)
-__attribute__((nonnull));
+bool xm_mute_channel(xm_context_t*, uint8_t, bool);
 
 /** Mute or unmute an instrument.
  *
@@ -249,31 +283,22 @@ __attribute__((nonnull));
  *
  * @return whether the instrument was muted.
  */
-bool xm_mute_instrument(xm_context_t*, uint8_t, bool)
-__attribute__((nonnull));
+bool xm_mute_instrument(xm_context_t*, uint8_t, bool);
 
 
 
 /** Get the module name as a NUL-terminated string. */
-const char* xm_get_module_name(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+const char* xm_get_module_name(const xm_context_t*);
 
 /** Get the tracker name as a NUL-terminated string. */
-const char* xm_get_tracker_name(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((returns_nonnull))
-__attribute__((nonnull));
+const char* xm_get_tracker_name(const xm_context_t*);
 
 /** Get an instrument name as a NUL-terminated string.
  *
  * @note Instrument numbers go from 1 to xm_get_number_of_instruments(...).
  *
  * @returns pointer to a string, or NULL on invalid inputs */
-const char* xm_get_instrument_name(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((returns_nonnull))
-__attribute__((nonnull));
+const char* xm_get_instrument_name(const xm_context_t*, uint8_t);
 
 /** Get a sample name as a NUL-terminated string.
  *
@@ -282,46 +307,31 @@ __attribute__((nonnull));
  * @note Sample numbers go from 0 to xm_get_number_of_samples(...)-1.
  *
  * @returns pointer to a string, or NULL on invalid inputs */
-const char* xm_get_sample_name(const xm_context_t*, uint16_t)
-__attribute__((warn_unused_result))
-__attribute__((returns_nonnull))
-__attribute__((nonnull));
-
+const char* xm_get_sample_name(const xm_context_t*, uint16_t);
 
 
 /** Get the number of channels. */
-uint8_t xm_get_number_of_channels(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint8_t xm_get_number_of_channels(const xm_context_t*);
 
 /** Get the module length (in patterns). */
-uint16_t xm_get_module_length(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint16_t xm_get_module_length(const xm_context_t*);
 
 /** Get the number of patterns. */
-uint16_t xm_get_number_of_patterns(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint16_t xm_get_number_of_patterns(const xm_context_t*);
 
 /** Get the number of rows of a pattern.
  *
  * @note Pattern numbers go from 0 to
  * xm_get_number_of_patterns(...)-1.
  */
-uint16_t xm_get_number_of_rows(const xm_context_t*, uint16_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint16_t xm_get_number_of_rows(const xm_context_t*, uint16_t);
 
 /** Get the number of instruments. */
-uint8_t xm_get_number_of_instruments(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint8_t xm_get_number_of_instruments(const xm_context_t*);
 
 /** Get the number of samples in the entire module. */
-uint16_t xm_get_number_of_samples(const xm_context_t*)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint16_t xm_get_number_of_samples(const xm_context_t*);
+
 
 /** Get the internal buffer for a given sample waveform.
  *
@@ -332,12 +342,7 @@ __attribute__((nonnull));
  *
  * @returns pointer to sample data, or NULL on error
  */
-xm_sample_point_t* xm_get_sample_waveform(xm_context_t*,
-                                          uint16_t sample,
-                                          uint32_t* out_length)
-__attribute__((warn_unused_result))
-__attribute__((returns_nonnull))
-__attribute__((nonnull));
+xm_sample_point_t* xm_get_sample_waveform(xm_context_t*, uint16_t sample,  uint32_t* out_length);
 
 
 
@@ -346,8 +351,7 @@ __attribute__((nonnull));
  * @param bpm will receive the current BPM if not NULL
  * @param tempo will receive the current tempo (ticks per line) if not NULL
  */
-void xm_get_playing_speed(const xm_context_t*, uint8_t* bpm, uint8_t* tempo)
-__attribute__((nonnull(1)));
+void xm_get_playing_speed(const xm_context_t*, uint8_t* bpm, uint8_t* tempo);
 
 /** Get the current position in the module being played.
  *
@@ -362,9 +366,7 @@ __attribute__((nonnull(1)));
  * generated samples (divide by sample rate to get seconds of
  * generated audio)
  */
-void xm_get_position(const xm_context_t*, uint8_t* pattern_index,
-                     uint8_t* pattern, uint8_t* row, uint32_t* samples)
-__attribute__((nonnull(1)));
+void xm_get_position(const xm_context_t*, uint8_t* pattern_index, uint8_t* pattern, uint8_t* row, uint32_t* samples);
 
 /** Get the latest time (in number of generated samples) when a
  * particular instrument was triggered in any channel.
@@ -372,9 +374,7 @@ __attribute__((nonnull(1)));
  * @note Instrument numbers go from 1 to
  * xm_get_number_of_instruments(...).
  */
-uint32_t xm_get_latest_trigger_of_instrument(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint32_t xm_get_latest_trigger_of_instrument(const xm_context_t*, uint8_t);
 
 /** Get the latest time (in number of generated samples) when a
  * particular sample was triggered in any channel.
@@ -384,26 +384,20 @@ __attribute__((nonnull));
  *
  * @note Sample numbers go from 0 to xm_get_nubmer_of_samples(...)-1.
  */
-uint32_t xm_get_latest_trigger_of_sample(const xm_context_t*, uint16_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint32_t xm_get_latest_trigger_of_sample(const xm_context_t*, uint16_t);
 
 /** Get the latest time (in number of generated samples) when any
  * instrument was triggered in a given channel.
  *
  * @note Channel numbers go from 1 to xm_get_number_of_channels(...).
  */
-uint32_t xm_get_latest_trigger_of_channel(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint32_t xm_get_latest_trigger_of_channel(const xm_context_t*, uint8_t);
 
 /** Checks whether a channel is active (ie: is playing something).
  *
  * @note Channel numbers go from 1 to xm_get_number_of_channels(...).
  */
-bool xm_is_channel_active(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+bool xm_is_channel_active(const xm_context_t*, uint8_t);
 
 /** Get the instrument number currently playing in a channel.
  *
@@ -414,9 +408,7 @@ __attribute__((nonnull));
  * @note Instrument numbers go from 1 to
  * xm_get_number_of_instruments(...).
  */
-uint8_t xm_get_instrument_of_channel(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+uint8_t xm_get_instrument_of_channel(const xm_context_t*, uint8_t);
 
 /** Get the frequency of the sample currently playing in a channel.
  *
@@ -425,9 +417,7 @@ __attribute__((nonnull));
  *
  * @note Channel numbers go from 1 to xm_get_number_of_channels(...).
  */
-float xm_get_frequency_of_channel(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+float xm_get_frequency_of_channel(const xm_context_t*, uint8_t);
 
 /** Get the volume of the sample currently playing in a channel. This
  * takes into account envelopes, etc.
@@ -437,9 +427,7 @@ __attribute__((nonnull));
  *
  * @note Channel numbers go from 1 to xm_get_number_of_channels(...).
  */
-float xm_get_volume_of_channel(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+float xm_get_volume_of_channel(const xm_context_t*, uint8_t);
 
 /** Get the panning of the sample currently playing in a channel. This
  * takes into account envelopes, etc.
@@ -449,9 +437,7 @@ __attribute__((nonnull));
  *
  * @note Channel numbers go from 1 to xm_get_number_of_channels(...).
  */
-float xm_get_panning_of_channel(const xm_context_t*, uint8_t)
-__attribute__((warn_unused_result))
-__attribute__((nonnull));
+float xm_get_panning_of_channel(const xm_context_t*, uint8_t);
 
 
 
@@ -469,10 +455,11 @@ void xm_reset_context(xm_context_t*);
  *
  * You should call xm_reset_context() before and after xm_analyze().
  *
+ * Modified from the Artefact2's so it outputs macros for use.
+ * 
  * @param out Should point to a writeable area, at least XM_ANALYZE_OUTPUT_SIZE
  * bytes long. */
-void xm_analyze(xm_context_t* restrict, char* restrict out)
-__attribute__((nonnull));
+void xm_analyze(xm_context_t*, char* out);
 
 extern const uint16_t XM_ANALYZE_OUTPUT_SIZE;
 
@@ -480,4 +467,104 @@ extern const uint16_t XM_ANALYZE_OUTPUT_SIZE;
 }
 #endif
 
+
 #endif
+
+
+
+
+
+
+
+
+
+/*
+* XM_VERBOSE - Print informational messages to stderr.
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+*
+* XM_LINEAR_INTERPOLATION - Use linear interpolation (FT2-like, CPU hungry).
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+*
+* XM_RAMPING - Enable ramping (FT2-like, CPU hungry)
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+*
+* XM_LIBXM_DELTA_SAMPLES - Delta-code samples in libxm format (may improve compressibility, but adds some code size)
+* 0 -> disabled
+* 1 -> enabled
+* Default: 0
+*
+*
+* XM_STRINGS - "Store module, instrument and sample names in context"
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+*
+* XM_TIMING_FUNCTIONS - "Enable xm_latest_trigger_of_*() functions for instruments, samples and channels"
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+* XM_MUTING_FUNCTIONS - "Enable xm_mute_*() functions for instruments and channels"
+* 0 -> disabled
+* 1 -> enabled
+* Default: 1
+*
+*
+*
+* XM_SAMPLE_TYPE "Sample type of internal PCM samples (int8_t,int16_t,float)", default: int16_t)
+* To choose, set the XM_SAMPLE_TYPE to one of these values
+* 
+* float
+* int8_t
+* int16_t
+*
+*
+*
+* XM_SAMPLE_RATE - Output sample rate. It should fit within a uint16_t var
+* 0            -> Configurable via xm_set_sample_rate()
+* other values -> Hardcoded, e.g. 44100 or 48000.
+* Default: 0
+*
+*
+* XM_MICROSTEP_BITS - Precision of sample stepping
+* From 8 to 12 inclusive.
+* Higher = better pitch accuracy, lower = can load larger samples.
+* Default: 12
+*
+*
+* XM_LOOPING_TYPE - Looping type
+* 0 -> loop forever
+* 1 -> Loop once
+* 2 -> Runtime based via xm_set_max_loop_count()
+* Default: 2
+*
+*
+*
+* Values found via xm_analyze are recommended to define these macros below
+*
+* XM_DISABLED_EFFECTS - "Bit mask of effects to disable, see xm_internal.h for EFFECT_ constants"
+* Default: 0
+*
+* XM_DISABLED_VOLUME_EFFECTS - "Bit mask of volume effects to disable, see xm_internal.h for VOLUME_EFFECT_ constants"
+* Default: 0
+*
+* XM_DISABLED_FEATURES - "Bit mask of features to disable, see xm_internal.h for FEATURE_ constants"
+* Default: 0
+*
+* XM_PANNING_TYPE - "Panning type (0=Mono, 1..7=Hard Amiga panning, 8=Full stereo panning, 9=Default ST3 panning)"
+* Default: 0
+*
+*
+*
+*/
+

@@ -9,7 +9,6 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "ibxm.h"
 #include "memchunk.h"
 #define MF_NONE 0           // 8-bit mono sample, not to be looped
 #define MF_PCM16 1 << 0     // sample is int16, not uint8
@@ -37,6 +36,9 @@ GLOBAL active_sample *music_sample;
 
 void mixer_init(void);
 bool load_and_play_module(memchunk *module_chunk);
+void mixer_cleanup(void);
+
+#undef GLOBAL
 #else
 #warning "Multiple inclusions of \"mixer.h\""
 #endif
