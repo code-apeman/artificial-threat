@@ -25,7 +25,7 @@ void zmasked_bitblt(buffer *source, buffer *dest,
 void graphics_init(void);
 buffer *load_graphics_asset(memchunk *bitmap_chunk);
 void set_background(buffer *asset);
-void draw_sprite(vector2 pos, vector2 size, flipped flip,
+void draw_sprite(vector2 pos, bool render_2x, flipped flip,
         char framecount, char framenum, buffer *asset);
 void draw_frame(void);
 void graphics_cleanup(void);

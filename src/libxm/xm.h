@@ -46,9 +46,9 @@
 /* Put your constants from libxmize below if you are building for Windows 98.          */
 
 #if !(defined(_XM_CMAKE) && _XM_CMAKE == 1)
-    #define XM_DISABLED_EFFECTS 0
-    #define XM_DISABLED_VOLUME_EFFECTS 0
-    #define XM_DISABLED_FEATURES 0
+    #define XM_DISABLED_EFFECTS 0ULL
+    #define XM_DISABLED_VOLUME_EFFECTS 0ULL
+    #define XM_DISABLED_FEATURES 0ULL
     #define XM_PANNING_TYPE 8
     
     #define XM_SAMPLE_RATE 44100

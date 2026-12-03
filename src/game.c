@@ -115,7 +115,7 @@ void game_draw() {      // drawing the frame
   //                 ? NATSUKI_FRAME_NUM_FALL
   //                 : NATSUKI_FRAME_NUM_JUMP))),
   //        0, 0, 0, NATSUKI_FRAME_W, NATSUKI_FRAME_H);
-    draw_sprite(natsuki_hitbox.position, (vector2){160, 100}, natsuki_hitbox.flipped, NATSUKI_FRAME_NUM_WALK, (frames / 6) % NATSUKI_FRAME_NUM_WALK, natsuki_spritesheet_walk);
+    draw_sprite(natsuki_hitbox.position, false, natsuki_hitbox.flipped, NATSUKI_FRAME_NUM_WALK, (frames / 6) % NATSUKI_FRAME_NUM_WALK, natsuki_spritesheet_walk);
     frames++;           // increment the frame counter
     draw_frame();       // do what the function says
 }

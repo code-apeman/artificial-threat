@@ -31,7 +31,7 @@ typedef struct active_sample {
 } active_sample;
 
 GLOBAL uint8_t sample_count;
-GLOBAL active_sample **samples;
+GLOBAL active_sample *samples[256];
 GLOBAL active_sample *music_sample;
 
 void mixer_init(void);

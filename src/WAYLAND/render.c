@@ -151,10 +151,10 @@ void render_init(void){
     xdg_toplevel_set_max_size(top, GAME_HRES, GAME_VRES);
     wl_surface_commit(surface);
     if (wl_display_roundtrip(display) < 0)
-        handle_init_error("Display Round Trip Failed",
+        handle_init_error("Display round trip failed",
                 "render_init (render.c)");
     if (!pixbuf || !wl_buf)
-        handle_init_error("Wayland Buffer Allocation Failed",
+        handle_init_error("Wayland buffer allocation failed",
                 "render_init (render.c)");
 }
 void render_frame(void){

@@ -1,17 +1,34 @@
 #define MIXER_GLOBAL
 #include "mixer.h"
 #include "libxm/xm.h"
+#include "error.h"
+#include <string.h>
 #include <stdlib.h>
+#include <errno.h>
+
+static xm_context_t *music;
+char *context_buffer;
 
 void mixer_init(void){
     sample_count = 1;
-    samples = malloc(sizeof(active_sample*) * 256);
-    for (uint8_t i = 0; i <= UINT8_MAX; i++)
-        samples[i] = NULL;
+    memset(samples, 0, sizeof(samples));
     music_sample = samples[0];
 }
 
 bool load_and_play_module(memchunk *module){
+/*  xm_prescan_data_t *prescan;
+    prescan = malloc(XM_PRESCAN_DATA_SIZE);
+    if (!prescan) { handle_load_error(strerror(errno),
+            "load_and_play_module (mixer.c)"); return false;
+    } if (!xm_prescan_module(module->pointer, module->size, prescan)) {
+        handle_load_error("prescan failed", "load_and_play_module (mixer.c)");
+        return false;
+    } context_buffer = malloc(xm_size_for_context(prescan));
+    if (!context_buffer) { handle_load_error(strerror(errno),
+            "load_and_play_module (mixer.c)"); return false;
+    } music = xm_create_context(context_buffer, prescan,
+            module->pointer, module->size);
+    free(prescan); */
     return true;
 }
 
@@ -23,7 +40,5 @@ void mixer_cleanup(void){
                 free(samples[i]->buffer);
             } free(samples[i]);
         }
-    free(samples);
-    samples = NULL;
     music_sample = NULL;
 }

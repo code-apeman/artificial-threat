@@ -444,7 +444,15 @@ buffer *load_graphics_asset(memchunk *bitmap_chunk){
         } break;
         default: {
             char *error;
-            asprintf(&error,
+            // sizeof(char) is supposed to always be 1, but
+            // better safe than sorry - who knows what kind of obscure hardware
+            // with out-of-spec C compilers might someone want to
+            // see my game run on?
+            // Also, the bitcount might just be out of spec too (up to 255)
+            size_t errlen = strlen("Unsupported bit depth (XXX)")
+                * sizeof(char) + 1;
+            error = malloc(errlen);
+            sprintf(error,
                     "Unsupported bit depth (%dbpp)", image_header->bitcount);
             free(asset->bitmap); free(asset->size);
             free(image_header); free(file_header);
@@ -465,11 +473,35 @@ void background_offset_rel(const vector2 offset){
     bg_offset.x += offset.x;
     bg_offset.y += offset.y;
 }
-void draw_sprite(vector2 pos, vector2 size, flipped flip,
+void draw_sprite(vector2 pos, bool render_2x, flipped flip,
         char framecount, char framenum, buffer *asset){
     int frame_width = asset->size->x / framecount;
-    zmasked_bitblt(asset, back_buf, (vector2){frame_width * framenum, 0}, pos,
-            (vector2){frame_width, asset->size->y}, flip);
+    if (!render_2x)
+        zmasked_bitblt(asset, back_buf, (vector2){frame_width * framenum, 0},
+                pos, (vector2){frame_width, asset->size->y}, flip);
+    else {
+        buffer scaled_framebuf = {
+            .size = &((vector2){ .x = frame_width * 2, .y = asset->size->y * 2 }),
+            .bitmap = malloc(frame_width * 2 * asset->size->y * 2 * sizeof(pixel))
+        };
+        for (int y = 0; y < asset->size->y; y++)
+            for (int x = 0; x < frame_width; x++){
+                scaled_framebuf.bitmap[(y * 2) * (frame_width * 2) + (x * 2)]
+                    = asset->bitmap[y * asset->size->x
+                    + frame_width * framenum + x];
+                scaled_framebuf.bitmap[(y * 2) * (frame_width * 2) + ((x * 2) + 1)]
+                    = asset->bitmap[y * asset->size->x
+                    + frame_width * framenum + x];
+                scaled_framebuf.bitmap[((y * 2) + 1) * (frame_width * 2) + (x * 2)]
+                    = asset->bitmap[y * asset->size->x
+                    + frame_width * framenum + x];
+                scaled_framebuf.bitmap[((y * 2) + 1) * (frame_width * 2) + ((x * 2) + 1)]
+                    = asset->bitmap[y * asset->size->x
+                    + frame_width * framenum + x];
+            }
+        zmasked_bitblt(&scaled_framebuf, back_buf, (vector2){0, 0},
+                pos, *scaled_framebuf.size, flip);
+    }
 }
 
 void graphics_cleanup(void){

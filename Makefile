@@ -1,6 +1,7 @@
 CONFIGFILE := config.mk
 include ${CONFIGFILE}
 
+CPPFLAGS += -std=c99 -D_GNU_SOURCE
 # Backend-independent code files
 CODEFILES = physics game main archive graphics mixer
 LIBXM_CODEFILES = xm load play analyze
@@ -15,6 +16,8 @@ BACKGROUNDS = bg_tokyo
 TILES = road road_slope pillar
 # Music module files
 MODFILES = title.xm void.xm deathomen.xm zoloft.xm
+
+.PHONY: all no-cleanup love clean
 
 all: no-cleanup
 	@echo "Cleaning up intermediate build artifacts... (use \"make no-cleanup\" to retain those)"
@@ -47,17 +50,17 @@ tiles.anw: $(addprefix obj/tile/, $(addsuffix .bmp, $(TILES))) obj/tools/anw_pac
 $(addprefix obj/bin/, $(addsuffix .o, $(LIBXM_CODEFILES))):
 	@mkdir -p $(@D)
 	@echo "CC $(subst obj/bin/,src/libxm/,$(subst .o,.c,$@))"
-	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/libxm/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) -DUSE_$(BACKEND)
+	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/libxm/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) $(CPPFLAGS)
 
 $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES))):
 	@mkdir -p $(@D)
 	@echo "CC $(subst obj/bin/,src/,$(subst .o,.c,$@))"
-	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) -DUSE_$(BACKEND)
+	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) $(CPPFLAGS) -DUSE_$(BACKEND)
 
 $(addprefix obj/bin/, $(addsuffix .o, $(BD_CODEFILES))):
 	@mkdir -p $(@D)
 	@echo "CC $(subst obj/bin/,src/$(BACKEND)/,$(subst .o,.c,$@))"
-	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/$(BACKEND)/,$(subst .o,.c,$@)) -o $@ $(INCLUDES)
+	@$(CC) $(CFLAGS) -c $(subst obj/bin/,src/$(BACKEND)/,$(subst .o,.c,$@)) -o $@ $(INCLUDES) $(CPPFLAGS)
 
 $(addprefix obj/spr/, $(addsuffix .bmp, $(SPRITES))): obj/tools/asepritesheet
 	@mkdir -p $(@D)

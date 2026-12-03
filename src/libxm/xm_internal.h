@@ -45,8 +45,11 @@
     #define assert(x) assume(x)
 #endif
 
-#define POINTER_SIZE (UINTPTR_MAX == UINT64_MAX ? 8 : 4)
-
+#if (UINTPTR_MAX == UINT64_MAX)
+#define POINTER_SIZE 8
+#else
+#define POINTER_SIZE 4
+#endif
 
 #if XM_VERBOSE 
 #include <stdio.h>

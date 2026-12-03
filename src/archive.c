@@ -7,8 +7,8 @@
 #include <unistd.h>
 
 const char ANW_MAGIC[4] = { 'A', 'N', 'W', '0' };
-const size_t glob_header_size = sizeof(anw_archive_header);
-const size_t entry_header_size = sizeof(anw_entry_header);
+const ssize_t glob_header_size = sizeof(anw_archive_header);
+const ssize_t entry_header_size = sizeof(anw_entry_header);
 
 opened_anw_archive* anw_open(const char* filename){
     opened_anw_archive* archive;
