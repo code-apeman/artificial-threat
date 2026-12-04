@@ -20,6 +20,6 @@ LDFLAGS =
 # output file name
 OUTFILE = game
 # additional parameter(s) for the compiler to find backend header files
-INCLUDES = $(shell pkgconf wayland-client --cflags)
+INCLUDES = $(shell pkgconf wayland-client xkbcommon --cflags)
 # additional parameter(s) for the linker to link against backend libraries
-LIBS = $(shell pkgconf wayland-client --libs)
+LIBS = $(shell pkgconf wayland-client xkbcommon --libs)

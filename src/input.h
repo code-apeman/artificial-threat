@@ -1,12 +1,12 @@
 #ifndef INPUT_H
-#define CONTROL_LEFT          0b00000001
-#define CONTROL_RIGHT         0b00000010
-#define CONTROL_UP            0b00000100
-#define CONTROL_DOWN          0b00001000
-#define CONTROL_JUMP          0b00010000
-#define CONTROL_SPRINT        0b00100000
-#define CONTROL_ATTACK_MELEE  0b01000000
-#define CONTROL_ATTACK_RANGED 0b10000000
+#define CONTROL_LEFT          1 << 0
+#define CONTROL_RIGHT         1 << 1
+#define CONTROL_UP            1 << 2
+#define CONTROL_DOWN          1 << 3
+#define CONTROL_JUMP          1 << 4
+#define CONTROL_SPRINT        1 << 5
+#define CONTROL_ATTACK_MELEE  1 << 6
+#define CONTROL_ATTACK_RANGED 1 << 7
 
 void input_init(void);
 unsigned char input_collect(void);
