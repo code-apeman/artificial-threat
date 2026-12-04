@@ -1,18 +1,8 @@
 # Intermediate build files
 obj
 
-# Resulting .anw files
-*.anw
-
-# Temporary tools
-anw_pack
-anw_pack.exe
-asepritesheet
-asepritesheet.exe
-
-# Resulting executable
-game
-game.exe
+# Resulting game directory
+build
 
 # Locally chosen build configuration
 config.mk

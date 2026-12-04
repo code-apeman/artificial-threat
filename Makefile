@@ -23,11 +23,12 @@ all: no-cleanup
 	@echo "Cleaning up intermediate build artifacts... (use \"make no-cleanup\" to retain those)"
 	@rm -rf obj
 
-no-cleanup: $(OUTFILE) music.anw sprites.anw bgs.anw tiles.anw
+no-cleanup: build/$(OUTFILE) build/music.anw build/sprites.anw build/bgs.anw build/tiles.anw
 
-$(OUTFILE): $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES)))\
+build/$(OUTFILE): $(addprefix obj/bin/, $(addsuffix .o, $(CODEFILES)))\
 	$(addprefix obj/bin/, $(addsuffix .o, $(LIBXM_CODEFILES)))\
 	$(addprefix obj/bin/, $(addsuffix .o, $(BD_CODEFILES)))
+	@mkdir -p $(@D)
 	@echo "CCLD $@"
 	@$(CCLD) $(LDFLAGS) -o $@ $^ $(LIBS)
 ifdef STRIP
@@ -35,17 +36,21 @@ ifdef STRIP
 	@$(STRIP) $(OUTFILE)
 endif
 
-music.anw: $(addprefix music/, $(MODFILES)) obj/tools/anw_pack
-	@cd music && echo "ANWPACK $@" && ../obj/tools/anw_pack ../music.anw $(MODFILES)
+build/music.anw: $(addprefix music/, $(MODFILES)) obj/tools/anw_pack
+	@mkdir -p $(@D)
+	@cd music && echo "ANWPACK $@" && ../obj/tools/anw_pack ../build/music.anw $(MODFILES)
 
-sprites.anw: $(addprefix obj/spr/, $(addsuffix .bmp, $(SPRITES))) obj/tools/anw_pack
-	@cd obj/spr && echo "ANWPACK $@" && ../tools/anw_pack ../../sprites.anw $(addsuffix .bmp, $(SPRITES))
+build/sprites.anw: $(addprefix obj/spr/, $(addsuffix .bmp, $(SPRITES))) obj/tools/anw_pack
+	@mkdir -p $(@D)
+	@cd obj/spr && echo "ANWPACK $@" && ../tools/anw_pack ../../build/sprites.anw $(addsuffix .bmp, $(SPRITES))
 
-bgs.anw: $(addprefix obj/bg/, $(addsuffix .bmp, $(BACKGROUNDS))) obj/tools/anw_pack
-	@cd obj/bg && echo "ANWPACK $@" && ../tools/anw_pack ../../bgs.anw $(addsuffix .bmp, $(BACKGROUNDS))
+build/bgs.anw: $(addprefix obj/bg/, $(addsuffix .bmp, $(BACKGROUNDS))) obj/tools/anw_pack
+	@mkdir -p $(@D)
+	@cd obj/bg && echo "ANWPACK $@" && ../tools/anw_pack ../../build/bgs.anw $(addsuffix .bmp, $(BACKGROUNDS))
 
-tiles.anw: $(addprefix obj/tile/, $(addsuffix .bmp, $(TILES))) obj/tools/anw_pack
-	@cd obj/tile && echo "ANWPACK $@" && ../tools/anw_pack ../../tiles.anw $(addsuffix .bmp, $(TILES))
+build/tiles.anw: $(addprefix obj/tile/, $(addsuffix .bmp, $(TILES))) obj/tools/anw_pack
+	@mkdir -p $(@D)
+	@cd obj/tile && echo "ANWPACK $@" && ../tools/anw_pack ../../build/tiles.anw $(addsuffix .bmp, $(TILES))
 
 $(addprefix obj/bin/, $(addsuffix .o, $(LIBXM_CODEFILES))):
 	@mkdir -p $(@D)
@@ -89,7 +94,7 @@ obj/tools/asepritesheet:
 
 clean:
 	@echo "Cleaning up"
-	@rm -rf obj *.anw $(OUTFILE)
+	@rm -rf obj build
 
 love:
 	@echo "Why be a war criminal when you can be GAY?"
