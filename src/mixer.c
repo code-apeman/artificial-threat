@@ -2,6 +2,7 @@
 #include "mixer.h"
 #include "libxm/xm.h"
 #include "error.h"
+#include "sound.h"
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -9,14 +10,22 @@
 static xm_context_t *music;
 char *context_buffer;
 
+void mixer_refill(void);
+
+listener = {
+    .refill_callback = mixer_refill
+};
+
 void mixer_init(void){
     sample_count = 1;
     memset(samples, 0, sizeof(samples));
+    memset(sample_buffer, 0, sizeof(sample_buffer) / sizeof(int16_t));
     music_sample = samples[0];
+    sound_init();
 }
 
 bool load_and_play_module(memchunk *module){
-/*  xm_prescan_data_t *prescan;
+    xm_prescan_data_t *prescan;
     prescan = malloc(XM_PRESCAN_DATA_SIZE);
     if (!prescan) { handle_load_error(strerror(errno),
             "load_and_play_module (mixer.c)"); return false;
@@ -28,11 +37,12 @@ bool load_and_play_module(memchunk *module){
             "load_and_play_module (mixer.c)"); return false;
     } music = xm_create_context(context_buffer, prescan,
             module->pointer, module->size);
-    free(prescan); */
+    free(prescan);
     return true;
 }
 
 void mixer_cleanup(void){
+    sound_cleanup();
     for (uint8_t i = 0; i <= UINT8_MAX; i++)
         if (samples[i]) {
             if (samples[i]->buffer) {

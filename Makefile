@@ -17,11 +17,15 @@ TILES = road road_slope pillar
 # Music module files
 MODFILES = title.xm void.xm deathomen.xm zoloft.xm
 
-.PHONY: all no-cleanup love clean
+.PHONY: all no-cleanup love clean test
 
 all: no-cleanup
 	@echo "Cleaning up intermediate build artifacts... (use \"make no-cleanup\" to retain those)"
 	@rm -rf obj
+
+test: all
+	@echo "Running the game..."
+	@cd build && ./game
 
 no-cleanup: build/$(OUTFILE) build/music.anw build/sprites.anw build/bgs.anw build/tiles.anw
 

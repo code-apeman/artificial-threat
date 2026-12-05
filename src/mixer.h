@@ -1,6 +1,6 @@
 #ifndef MIXER_H
 #define MIXER_H
-
+#include "sound.h"
 #ifdef MIXER_GLOBAL
 #define GLOBAL
 #else
@@ -33,6 +33,8 @@ typedef struct active_sample {
 GLOBAL uint8_t sample_count;
 GLOBAL active_sample *samples[256];
 GLOBAL active_sample *music_sample;
+
+GLOBAL int16_t sample_buffer[BUFFER_SIZE];
 
 void mixer_init(void);
 bool load_and_play_module(memchunk *module_chunk);
