@@ -2,7 +2,6 @@
 #include "mixer.h"
 #include "libxm/xm.h"
 #include "error.h"
-#include "sound.h"
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -12,14 +11,11 @@ char *context_buffer;
 
 void mixer_refill(void);
 
-listener = {
-    .refill_callback = mixer_refill
-};
-
 void mixer_init(void){
     sample_count = 1;
     memset(samples, 0, sizeof(samples));
     memset(sample_buffer, 0, sizeof(sample_buffer) / sizeof(int16_t));
+    sound_refill_callback = mixer_refill;
     music_sample = samples[0];
     sound_init();
 }
@@ -39,6 +35,10 @@ bool load_and_play_module(memchunk *module){
             module->pointer, module->size);
     free(prescan);
     return true;
+}
+
+void mixer_refill(void){
+    // TODO: audio processing
 }
 
 void mixer_cleanup(void){

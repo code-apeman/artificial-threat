@@ -9,10 +9,7 @@
 #else
 #define GLOBAL extern
 #endif
-typedef struct {
-    void (*refill_callback)(void);
-} sound_listener;
-GLOBAL sound_listener sound_event_listener;
+GLOBAL void (*sound_refill_callback)(void);
 void sound_init(void);
 void sound_cleanup(void);
 #undef GLOBAL
