@@ -1,6 +1,7 @@
 // TODO: make the header more readable; clean up all the fluff
 #ifndef GRAPHICS_H
 #include <stdint.h>
+#include <stdbool.h>
 #include "memchunk.h"
 #include "vecflip.h"
 #define GAME_HRES 320

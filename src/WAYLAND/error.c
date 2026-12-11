@@ -16,6 +16,24 @@ void handle_deprecation(const char* function_name){
 			ANSI_RESET);
 }
 
+void warning(const char* warning, const char* function_name){
+    fprintf(stderr, "%s%sWARNING%s: %s%s%s%s (at %s%s%s%s).\n",
+			ANSI_COLOR_YELLOW,
+			ANSI_BOLD,
+			// WARNING
+			ANSI_RESET,
+			// :
+			ANSI_BOLD,
+			ANSI_COLOR_BRIGHT_WHITE,
+			warning,
+			ANSI_RESET,
+			// at
+			ANSI_BOLD,
+			ANSI_COLOR_BRIGHT_WHITE,
+			function_name,
+			ANSI_RESET);
+}
+
 void handle_load_error(const char* error, const char* function_name){
     fprintf(stderr, "%s%sLOAD ERROR%s: %s%s%s%s at %s%s%s%s.\n",
 			ANSI_COLOR_BRIGHT_RED,
