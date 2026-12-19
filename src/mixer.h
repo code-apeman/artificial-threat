@@ -14,6 +14,7 @@
 #define MF_PCM16 1 << 0     // sample is int16, not uint8
 #define MF_STEREO 1 << 1    // sample is stereo
 #define MF_LOOP 1 << 2      // loop the sample
+typedef int16_t output_sample;
 typedef struct active_sample_buffer {
     uint32_t length;        // in samples
     unsigned char flags;    // MF_ flags ORed with each other, or MF_NONE
@@ -25,16 +26,14 @@ typedef struct active_sample {
     active_sample_buffer *buffer;
     uint32_t pos;
     uint8_t volume;
-    bool (*end_callback)(uint8_t sample_id);  // to e. g. refill the buffer;
-                                            // if returns true, restart playback
-                                            // else, clean up
+    bool (*end_callback)(uint8_t sample_id, uint16_t sample_count);
 } active_sample;
 
 GLOBAL uint8_t sample_count;
 GLOBAL active_sample *samples[256];
 GLOBAL active_sample *music_sample;
 
-GLOBAL int16_t sample_buffer[BUFFER_SIZE];
+GLOBAL output_sample sample_buffer[BUFFER_SIZE];
 
 void mixer_init(void);
 bool load_and_play_module(memchunk *module_chunk);

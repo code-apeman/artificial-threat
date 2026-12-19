@@ -68,7 +68,7 @@ void game_init() {      // initialization routine
     natsuki_spritesheet_jump = load_graphics_asset(anw_find_and_load(sprites, "natsuki_jump.bmp"));
     natsuki_hitbox = create_hitbox(160, 45, NATSUKI_FRAME_W, NATSUKI_FRAME_H, NATSUKI_FRAME_W / 2, NATSUKI_FRAME_H / 2, false, false, false);
     create_hitbox(160, 135, 320, 45, 160, 0, false, false, false);
-    create_hitbox(32, 32, 16, 149, 16, 16, false, false, true);
+  //create_hitbox(32, 32, 16, 149, 16, 16, false, false, true);
     background = load_graphics_asset(anw_find_and_load(backgrounds, "bg_tokyo.bmp"));
     set_background(background);
 }

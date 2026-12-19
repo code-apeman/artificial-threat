@@ -19,16 +19,16 @@ mixer_ma_data_source sound_data_source;
 
 ma_result mixer_ma_data_source_read(ma_data_source *data_source,
         void *frames, ma_uint64 frame_count, ma_uint64* frames_read){
-    memcpy(frames, sample_buffer,
-            (frame_count > BUFFER_SIZE) ? BUFFER_SIZE : frame_count);
-    if (frames_read) *frames_read
-        = (frame_count > BUFFER_SIZE) ? BUFFER_SIZE : frame_count;
+    sound_refill_callback(frame_count);
+    memcpy(frames, sample_buffer, frame_count * sizeof(output_sample));
+    if (frames_read) *frames_read = frame_count;
     return MA_SUCCESS;
 }
 
 ma_result mixer_ma_data_source_seek(ma_data_source *data_source,
         ma_uint64 frame_index){
     return MA_NOT_IMPLEMENTED;
+    (void) data_source; (void) frame_index; // unused
 }
 
 ma_result mixer_ma_data_source_get_data_format(ma_data_source* data_source,
@@ -45,12 +45,14 @@ ma_result mixer_ma_data_source_get_cursor(ma_data_source* data_source,
         ma_uint64* cursor){
     *cursor = 0;
     return MA_NOT_IMPLEMENTED;
+    (void) data_source; // unused
 }
 
 ma_result mixer_ma_data_source_get_length(ma_data_source* data_source,
         ma_uint64* length){
     *length = BUFFER_SIZE;
     return MA_SUCCESS;
+    (void) data_source; // unused
 }
 
 ma_data_source_vtable mixer_ma_data_source_vtable = {
@@ -78,17 +80,15 @@ void mixer_ma_data_source_uninit(mixer_ma_data_source *source){
 
 void data_callback(ma_device *device, void *output, const void *input,
         ma_uint32 frame_count){
-    //mixer_ma_data_source_read((mixer_ma_data_source*)device->pUserData, output,
-    //        frame_count, NULL);
-    memcpy(output, sample_buffer, BUFFER_SIZE);
-    (void)input;
+    mixer_ma_data_source_read((mixer_ma_data_source*)device->pUserData, output,
+            frame_count, NULL);
 }
 
 void sound_init(){
     sound_device_config = ma_device_config_init(ma_device_type_playback);
     sound_device_config.playback.format = ma_format_s16;
     sound_device_config.playback.channels = 1;
-    sound_device_config.sampleRate = SAMPLE_RATE;
+    sound_device_config.sampleRate = 48000;
     sound_device_config.dataCallback = data_callback;
     sound_device_config.pUserData = &sound_data_source;
 

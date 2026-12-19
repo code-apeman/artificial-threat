@@ -348,15 +348,15 @@ void zmasked_bitblt(buffer *source, buffer *dest,
     for (int i = 0; i < blocksize.y; i++){
         // don't spill bytes in/from nonexistent lines
         if (pos_dest.y + i < 0) continue;
-        if (pos_dest.y + i > dest->size->y) continue;
+        if (pos_dest.y + i > (dest->size->y - 1)) break;
         if (pos_src.y + i < 0) continue;
-        if (pos_src.y + i > source->size->y) continue;
+        if (pos_src.y + i > (source->size->y - 1)) break;
         for (int j = 0; j < blocksize.x; j++){
             // don't spill bytes in/from nonexistent columns
             if (pos_dest.x + j < 0) continue;
-            if (pos_dest.x + j > dest->size->x) continue;
+            if (pos_dest.x + j > (dest->size->x - 1)) break;
             if (pos_src.x + j < 0) continue;
-            if (pos_src.x + j > source->size->x) continue;
+            if (pos_src.x + j > (source->size->x - 1)) break;
             // offsets (what do you mean i like ternary statements too much?)
             soff = (
                 (pos_src.y + ((mirror & V) ? blocksize.y - i - 1 : i))

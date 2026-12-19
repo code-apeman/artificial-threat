@@ -3,7 +3,7 @@ include ${CONFIGFILE}
 
 CPPFLAGS += -std=c99 -D_GNU_SOURCE
 # Backend-independent code files
-CODEFILES = physics game main archive graphics mixer
+CODEFILES = physics game main archive graphics mixer fpswarn font
 LIBXM_CODEFILES = xm load play analyze
 # Backend Dependent code files
 BD_CODEFILES = render sound error input yield
@@ -15,17 +15,13 @@ SPRITES = natsuki_walk natsuki_run natsuki_jump natsuki_fall
 BACKGROUNDS = bg_tokyo
 TILES = road road_slope pillar
 # Music module files
-MODFILES = title.xm void.xm deathomen.xm zoloft.xm
+MODFILES = title.xm void.xm deathomen.xm apostate.xm
 
 .PHONY: all no-cleanup love clean test
 
 all: no-cleanup
 	@echo "Cleaning up intermediate build artifacts... (use \"make no-cleanup\" to retain those)"
 	@rm -rf obj
-
-test: all
-	@echo "Running the game..."
-	@cd build && ./game
 
 no-cleanup: build/$(OUTFILE) build/music.anw build/sprites.anw build/bgs.anw build/tiles.anw
 

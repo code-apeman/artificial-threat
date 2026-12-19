@@ -51,7 +51,7 @@
     #define XM_DISABLED_FEATURES 0ULL
     #define XM_PANNING_TYPE 8
     
-    #define XM_SAMPLE_RATE 44100
+    #define XM_SAMPLE_RATE 48000
     
     #define XM_LINEAR_INTERPOLATION 0 
     #define XM_RAMPING 0 

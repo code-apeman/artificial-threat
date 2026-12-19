@@ -79,6 +79,7 @@ void bufferjerking() {
     uint8_t divy = window_height / (uint16_t)GAME_VRES;
     scale_multiplier = (divx > divy) ? divy : divx;
     memset(pixbuf, (uint32_t)0, bufsize);
+    wl_surface_damage_buffer(surface, 0, 0, window_width, window_height);
 }
 
 void xdg_surface_configure(void* data, struct xdg_surface *xdg_surface,
@@ -181,18 +182,29 @@ void render_frame(void){
     vector2 offset = {window_center.x - (game_center.x * scale_multiplier),
                       window_center.y - (game_center.y * scale_multiplier)};
 
-    if (scale_multiplier)
-        for (int y = 0; y < GAME_VRES; y++)
-            for (int x = 0; x < GAME_HRES; x++)
-                if (scale_multiplier != 1)
-                    for (int mx = 0; mx < scale_multiplier; mx++)
-                        for (int my = 0; my < scale_multiplier; my++)
-                            pixbuf[ ((offset.y + (y * scale_multiplier)) + my)
+    if (scale_multiplier) { if (scale_multiplier != 1) {
+        for (int y = 0; y < GAME_VRES; y++) {
+            for (int x = 0; x < GAME_HRES; x++){
+                uint32_t color =
+                    mode13h_lut[front_buf->bitmap[y * GAME_HRES + x]];
+                for (int mx = 0; mx < scale_multiplier; mx++)
+                            pixbuf[ ((offset.y + (y * scale_multiplier)))
                                 * window_width
                                   + ((offset.x + (x * scale_multiplier)) + mx)
-                            ] = mode13h_lut[front_buf->bitmap[y * GAME_HRES + x]];
-                else pixbuf[(offset.y + y) * window_width + (offset.x + x)]
-                    = mode13h_lut[front_buf->bitmap[y * GAME_HRES + x]];
+                            ] = color;
+            }
+          for (int my = 1; my < scale_multiplier; my++)
+              memcpy(pixbuf + (offset.y + (y * scale_multiplier) + my)
+                      * window_width + offset.x,
+                      pixbuf + (offset.y + (y * scale_multiplier))
+                      * window_width + offset.x,
+                      GAME_HRES * scale_multiplier * sizeof(uint32_t));
+        }
+    } else for (int y = 0; y < GAME_VRES; y++)
+        for (int x = 0; x < GAME_HRES; x++)
+            pixbuf[(offset.y + y) * window_width + (offset.x + x)]
+                = mode13h_lut[front_buf->bitmap[y * GAME_HRES + x]];
+    }
 
     wl_surface_attach(surface, wl_buf, 0, 0);
     wl_surface_damage_buffer(surface, offset.x, offset.y,
