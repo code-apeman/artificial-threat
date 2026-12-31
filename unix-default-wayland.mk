@@ -13,10 +13,12 @@ CCLD = $(CC)
 # Backend to use (SDL (SDL2) and ALLEGRO (Allegro v4.2.3.1 + IBXM) are supported)
 BACKEND = WAYLAND
 # flags to use with $(CC)
-#CFLAGS = -g -O2 -pipe # for a release build, also enable strip
-CFLAGS = -g -O0 -Wall -Wextra -Wpedantic -pipe # for a debug build
+#CFLAGS = -O2 -pipe # for a release build, also enable strip
+CFLAGS = -g -Og -fsanitize=address -fno-omit-frame-pointer -Wall -Wextra -Wpedantic -pipe # for a debug build
 # flags to use with $(CCLD)
-LDFLAGS =
+# first and second lines are release and debug builds respectively
+#LDFLAGS = -flto
+LDFLAGS = -fsanitize=address
 # output file name
 OUTFILE = game
 # additional parameter(s) for the compiler to find backend header files

@@ -1,0 +1,16 @@
+#!/bin/sh
+# if we don't have nproc, define a shell function nproc that'll either
+# get core number (in any possible way) or return 1 as a failback
+command -v nproc || nproc () {
+    getconf _NPROCESSORS_ONLN 2>/dev/null ||
+    getconf NPROCESSORS_ONLN 2>/dev/null ||
+    psrinfo -p 2>/dev/null ||
+    sysctl -n hw.ncpu 2>/dev/null ||
+    echo 1;
+}
+
+set -e # error termination ON
+cd -- "`dirname $0`" # what if some stupid MF has spaces in their dir?
+make -j`nproc`
+cd build
+exec gdb ./game
