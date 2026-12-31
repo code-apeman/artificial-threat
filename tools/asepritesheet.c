@@ -8,14 +8,14 @@
 #pragma pack(push, 1)
 typedef struct {
     uint8_t blue, green, red, reserved;
-} BmpPaletteEntry;
+} bmp_palette_entry;
 
 typedef struct {
     uint16_t type;
     uint32_t size;
     uint16_t reserved1, reserved2;
     uint32_t off_bits;
-} BmpFileHeader;
+} bmp_file_header;
 
 typedef struct {
     uint32_t size;
@@ -24,7 +24,7 @@ typedef struct {
     uint32_t compression, size_image;
     int32_t x_pels_per_meter, y_pels_per_meter;
     uint32_t clr_used, clr_important;
-} BmpInfoHeader;
+} bmp_info_header;
 #pragma pack(pop)
 
 // ...huh
@@ -67,7 +67,7 @@ static int decompress_cel(
     return ok;
 }
 
-static void init_palette(BmpPaletteEntry *p) {
+static void init_palette(bmp_palette_entry *p) {
     for (int i = 0; i < 256; i++) {
         p[i].red = i;
         p[i].green = i;
@@ -76,7 +76,7 @@ static void init_palette(BmpPaletteEntry *p) {
     }
 }
 
-static void print_palette(BmpPaletteEntry *p) {
+static void print_palette(bmp_palette_entry *p) {
     printf("\nPalette preview:\n");
 
     for (int i = 0; i < 256; i++) {
@@ -94,7 +94,7 @@ static void print_palette(BmpPaletteEntry *p) {
 static void parse_palette_2019(
     FILE *f,
     long chunk_end,
-    BmpPaletteEntry *palette
+    bmp_palette_entry *palette
 ) {
     uint32_t palette_size = read32(f);
     uint32_t first = read32(f);
@@ -136,7 +136,7 @@ static void parse_palette_2019(
 static void parse_palette_0011(
     FILE *f,
     long chunk_end,
-    BmpPaletteEntry *palette
+    bmp_palette_entry *palette
 ) {
     uint16_t packets = read16(f);
     uint32_t index = 0;
@@ -257,7 +257,7 @@ int main(int argc, char **argv) {
         return 1;
     }
 
-    BmpPaletteEntry palette[256];
+    bmp_palette_entry palette[256];
     init_palette(palette);
 
     /* PASS 1: Parse palettes across all frames. */
@@ -481,20 +481,20 @@ int main(int argc, char **argv) {
     int row_size = (sheet_w + 3) & ~3;
     uint32_t image_size = (uint32_t)row_size * sheet_h;
 
-    BmpFileHeader bfh = {
+    bmp_file_header bfh = {
         0x4D42,
         0,
         0,
         0,
-        sizeof(BmpFileHeader) +
-        sizeof(BmpInfoHeader) +
+        sizeof(bmp_file_header) +
+        sizeof(bmp_info_header) +
         sizeof(palette)
     };
 
     bfh.size = bfh.off_bits + image_size;
 
-    BmpInfoHeader bih = {
-        sizeof(BmpInfoHeader),
+    bmp_info_header bih = {
+        sizeof(bmp_info_header),
         sheet_w,
         sheet_h,
         1,
