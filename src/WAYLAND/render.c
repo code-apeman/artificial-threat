@@ -208,8 +208,8 @@ void render_frame(void){
 
     wl_surface_attach(surface, wl_buf, 0, 0);
     wl_surface_damage_buffer(surface, offset.x, offset.y,
-            offset.x + (GAME_HRES * scale_multiplier),
-            offset.y + (GAME_VRES * scale_multiplier));
+            GAME_HRES * scale_multiplier,
+            GAME_VRES * scale_multiplier);
     wl_surface_commit(surface);
     if (!wl_display_dispatch(display))
         game_exit_flag = true;
